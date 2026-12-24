@@ -1,11 +1,20 @@
 import { createHash } from 'node:crypto';
 import { XMLParser } from 'fast-xml-parser';
 import { decodeHTML } from 'entities';
+import { SOURCES } from './sources.mjs';
 
 const DAY = 864e5;
-// Labs post rarely and their releases matter most, so they stay a week.
-export const LABS = ['OpenAI', 'Anthropic', 'Google DeepMind', 'Google AI', 'Hugging Face'];
-export const maxAge = (source) => (LABS.includes(source) ? 7 : 3) * DAY;
+const inGroup = (group) => SOURCES.filter((s) => s.group === group).map((s) => s.name);
+export const LABS = inGroup('lab');
+const GROWTH = inGroup('growth');
+const DEV = inGroup('dev');
+
+// Labs and growth writers post rarely, so their stories stay longer.
+export function maxAge(source) {
+  const { group, kind } = SOURCES.find((s) => s.name === source) ?? {};
+  if (kind === 'models') return 30 * DAY;
+  return (group === 'growth' ? 14 : group === 'lab' || group === 'dev' ? 7 : 3) * DAY;
+}
 
 const xml = new XMLParser({ ignoreAttributes: false, processEntities: false, parseTagValue: false });
 const list = (v) => (v == null ? [] : Array.isArray(v) ? v : [v]);
@@ -66,6 +75,29 @@ export function parseFeed(body) {
   });
 }
 
+// GitHub release titles are only version numbers, and most repositories also publish nightly builds.
+export const releaseItems = (items, name) =>
+  items
+    .filter((i) => !/alpha|beta|nightly|preview|canary|-rc/i.test(i.title ?? ''))
+    .slice(0, 1) // only the latest, or patch releases fill the feed
+    .map((i) => ({ ...i, title: `${name} ${i.title.replace(/^[a-z-]*v(?=\d)/i, 'v')}`, excerpt: i.excerpt.length > 40 ? i.excerpt : `New ${name} release.`, image: null }));
+
+// Hugging Face model listings, for labs that have no news feed. Repacked weights are not news.
+export const modelItems = (models, name) =>
+  models
+    .filter((m) => !/(FP8|BF16|INT4|INT8|GGUF|AWQ|GPTQ|MLX|NVFP4|DSpine|-PE\b|-base\b)/i.test(m.id))
+    .slice(0, 3)
+    .map((m) => {
+      const model = m.id.split('/')[1];
+      return {
+        title: `${name} publishes ${model}`,
+        url: `https://huggingface.co/${m.id}`,
+        publishedAt: Date.parse(m.createdAt),
+        excerpt: `${name} published a new model, ${model}, on Hugging Face.${m.pipeline_tag ? ` Type: ${m.pipeline_tag.replaceAll('-', ' ')}.` : ''}`,
+        image: `https://cdn-thumbnails.huggingface.co/social-thumbnails/models/${m.id}.png`,
+      };
+    });
+
 export function pageMeta(html) {
   const meta = {};
   for (const tag of html.match(/<meta\s[^>]*>/gi) ?? []) {
@@ -90,15 +122,17 @@ const TOPICS = {
   startups: /\b(startups?|raises|raised|funding|seed round|series [a-f]|valuation|venture capital|founders?)\b/i,
   gadgets: /\b(phones?|smartphones?|iPhone|Pixel|Galaxy|laptops?|headsets?|glasses|smartwatch\w*|Apple Watch|earbuds|headphones|cameras?|TVs?|consoles?|PlayStation|Xbox|Switch 2|tablets?|iPad|wearables?|gadgets?)\b/i,
 };
-const STARTUP_PRESS = ['YourStory', 'Inc42', 'Sifted'];
+const STARTUP_PRESS = inGroup('startups');
 
 export function topicsFor({ title, excerpt, source }) {
   const head = `${title} ${excerpt.slice(0, 300)}`;
   const topics = Object.keys(TOPICS).filter((t) => TOPICS[t].test(head));
   if (LABS.includes(source) && !topics.includes('ai')) topics.unshift('ai');
   if (STARTUP_PRESS.includes(source) && !topics.includes('startups')) topics.push('startups');
+  if (DEV.includes(source)) topics.push('dev');
+  if (GROWTH.includes(source)) topics.push('growth');
   const plain = title.replace(/[\u2010\u2011]/g, '-');
-  if (RELEASE.test(plain) && MODEL.test(plain)) topics.unshift('model-release');
+  if ((RELEASE.test(plain) && MODEL.test(plain)) || SOURCES.some((s) => s.name === source && s.kind === 'models')) topics.unshift('model-release');
   return topics;
 }
 

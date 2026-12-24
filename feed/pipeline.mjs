@@ -1,5 +1,5 @@
 import { SOURCES } from './sources.mjs';
-import { LABS, cleanUrl, dedupe, idFor, maxAge, needsPage, pageMeta, parseFeed, summarize, topicsFor, trimWords } from './lib.mjs';
+import { LABS, cleanUrl, dedupe, idFor, maxAge, modelItems, needsPage, pageMeta, parseFeed, releaseItems, summarize, topicsFor, trimWords } from './lib.mjs';
 
 async function get(url, timeout) {
   const res = await fetch(url, {
@@ -36,9 +36,20 @@ async function anthropic(source, timeout) {
   return items;
 }
 
+async function read(source, timeout) {
+  if (source.name === 'Anthropic') return anthropic(source, timeout);
+  const body = await get(source.feed, timeout);
+  if (source.kind === 'models') return modelItems(JSON.parse(body), source.name);
+  const items = parseFeed(body);
+  if (source.kind === 'releases') return releaseItems(items, source.name);
+  // Link aggregators describe a story only as "Comments", so read the linked page instead.
+  return ['Hacker News', 'Lobsters'].includes(source.name) ? items.map((i) => ({ ...i, excerpt: '' })) : items;
+}
+
+// A cap per source keeps busy sites from crowding out the quiet ones.
 async function collect(source, timeout) {
-  const items = source.name === 'Anthropic' ? await anthropic(source, timeout) : parseFeed(await get(source.feed, timeout));
-  return items.filter((i) => fresh(i, source.name)).sort((a, b) => b.publishedAt - a.publishedAt).slice(0, 30);
+  const items = await read(source, timeout);
+  return items.filter((i) => fresh(i, source.name)).sort((a, b) => b.publishedAt - a.publishedAt).slice(0, source.group === 'lab' ? 20 : 8);
 }
 
 export async function buildFeed(previous, { ask, timeout = 15000, maxPages = Infinity } = {}) {
@@ -70,7 +81,7 @@ export async function buildFeed(previous, { ask, timeout = 15000, maxPages = Inf
   let others = 0;
   const kept = dedupe(items)
     .sort((a, b) => b.publishedAt - a.publishedAt)
-    .filter((i) => LABS.includes(i.source) || ++others <= 200);
+    .filter((i) => LABS.includes(i.source) || ++others <= 500);
 
   const hasKey = Boolean(ask);
   await pool(kept.filter((i) => needsPage(i, known.get(i.id), hasKey)).slice(0, maxPages), 8, async (item) => {

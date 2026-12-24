@@ -23,6 +23,8 @@ export const TOPICS = [
   { id: 'ai', label: 'AI' },
   { id: 'startups', label: 'Startups' },
   { id: 'gadgets', label: 'Gadgets' },
+  { id: 'dev', label: 'Developer' },
+  { id: 'growth', label: 'Self-growth' },
 ];
 
 export const VIDEO_TOPICS = [
@@ -38,7 +40,7 @@ export const VIDEO_TOPICS = [
 export const expired = (s: Story) => !!s.duration && Date.now() - Date.parse(s.publishedAt) > 30 * 864e5;
 
 export const tagFor = (story: Story) =>
-  ({ 'model-release': 'Model release', ai: 'AI', startups: 'Startups', gadgets: 'Gadgets' })[story.topics[0]] ?? 'Tech';
+  ({ 'model-release': 'Model release', ai: 'AI', startups: 'Startups', gadgets: 'Gadgets', dev: 'Developer', growth: 'Self-growth' })[story.topics[0]] ?? 'Tech';
 
 export function ago(iso: string, long = false) {
   const minutes = Math.max(1, Math.round((Date.now() - Date.parse(iso)) / 60000));

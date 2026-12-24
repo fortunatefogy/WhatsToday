@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dedupe, needsPage, parseFeed, summarize, topicsFor, trimWords } from './lib.mjs';
+import { dedupe, modelItems, needsPage, releaseItems, parseFeed, summarize, topicsFor, trimWords } from './lib.mjs';
 
 test('parses RSS with CDATA and media, and Atom with rel links', () => {
   const [rss] = parseFeed('<rss><channel><item><title><![CDATA[A &amp; B]]></title><link>https://x.com/a?utm_source=r</link><pubDate>Tue, 22 Dec 2026 10:00:00 GMT</pubDate><description>&lt;p&gt;Hi&lt;/p&gt;</description><media:content url="https://x.com/i.jpg" medium="image"/></item></channel></rss>');
@@ -45,4 +45,11 @@ test('a blank story is read again, a complete one is not', () => {
   assert.ok(needsPage(item, undefined, false));
   assert.ok(needsPage(item, { summary: '', image: null }, false));
   assert.ok(!needsPage(item, { summary: 'Done.', image: 'https://x.com/i.jpg' }, false));
+});
+
+test('release and model listings become readable stories', () => {
+  const releases = releaseItems([{ title: 'v2.0.0-nightly', excerpt: '' }, { title: 'rust-v1.2.0', excerpt: '' }], 'Codex CLI');
+  assert.deepEqual(releases.map((r) => [r.title, r.excerpt]), [['Codex CLI v1.2.0', 'New Codex CLI release.']]);
+  const models = modelItems([{ id: 'o/M-1-FP8' }, { id: 'o/M-1', createdAt: '2026-01-01T00:00:00Z', pipeline_tag: 'text-generation' }], 'Lab');
+  assert.deepEqual(models.map((m) => [m.title, m.url]), [['Lab publishes M-1', 'https://huggingface.co/o/M-1']]);
 });
