@@ -15,10 +15,16 @@ export default function Feed() {
   );
   const currentId = useRef<string | null>(null);
   const list = useRef<FlatList>(null);
-  const reload = () => {
+  const [note, setNote] = useState('');
+  const noteTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const reload = async () => {
     currentId.current = null;
     list.current?.scrollToOffset({ offset: 0, animated: false });
-    refresh();
+    const added = await refresh();
+    if (added === null) return;
+    setNote(added ? `${added} new ${added === 1 ? 'story' : 'stories'}` : "You're up to date");
+    clearTimeout(noteTimer.current);
+    noteTimer.current = setTimeout(() => setNote(''), 2500);
   };
   // Tapping the selected topic again refreshes from any story.
   const selectTopic = (id: string) => {
@@ -96,6 +102,11 @@ export default function Feed() {
             refreshControl={<RefreshControl refreshing={loading} onRefresh={reload} colors={[color.emerald]} />}
           />
         )}
+        {!!note && (
+          <View accessibilityLiveRegion="polite" pointerEvents="none" style={styles.note}>
+            <Text style={[type.label, { color: color.white }]}>{note}</Text>
+          </View>
+        )}
       </View>
     </View>
   );
@@ -108,6 +119,10 @@ const styles = StyleSheet.create({
   },
   bannerText: { flex: 1, color: color.emerald },
   header: { paddingTop: 8, paddingBottom: 12, gap: 8, borderBottomWidth: 1, borderColor: color.sage },
+  note: {
+    position: 'absolute', top: 12, alignSelf: 'center', paddingHorizontal: 16, paddingVertical: 8,
+    borderRadius: 999, backgroundColor: color.emerald,
+  },
   chips: { gap: 8, paddingHorizontal: 20 },
   chip: {
     paddingHorizontal: 16, paddingVertical: 6, borderRadius: 999,

@@ -35,8 +35,10 @@ export function ago(iso: string, long = false) {
   return long ? `${n} ${unit}${n === 1 ? '' : 's'} ago` : `${n}${short} ago`;
 }
 
-// Rebuilt hourly by .github/workflows/feed.yml.
-const FEED_URL = process.env.EXPO_PUBLIC_FEED_URL ?? 'https://fortunatefogy.github.io/WhatsToday/feed.json';
+// The server (feed/api/feed.mjs) builds on demand; the hourly GitHub Pages copy is the fallback.
+const FEED_URLS = process.env.EXPO_PUBLIC_FEED_URL
+  ? [process.env.EXPO_PUBLIC_FEED_URL]
+  : ['https://whatstoday-feed.vercel.app/api/feed', 'https://fortunatefogy.github.io/WhatsToday/feed.json'];
 const CACHE = 'feed';
 const STALE_AFTER = 30 * 60 * 1000;
 
@@ -54,36 +56,61 @@ function parse(raw: string): Feed {
   };
 }
 
+// Returns the first feed that loads. The server's CDN caches it for 5 minutes.
+async function download() {
+  for (const [n, url] of FEED_URLS.entries()) {
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(), n < FEED_URLS.length - 1 ? 20000 : 10000);
+    try {
+      // GitHub Pages allows caching for 10 minutes, which would make a refresh return the old feed.
+      const res = await fetch(url.endsWith('.json') ? `${url}?t=${Date.now()}` : url, { signal: abort.signal, headers: { 'Cache-Control': 'no-cache' } });
+      if (!res.ok) throw new Error(`Feed ${res.status}`);
+      const raw = await res.text();
+      return { raw, feed: parse(raw) };
+    } catch (error) {
+      if (n === FEED_URLS.length - 1) throw error;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  throw new Error('No feed URL');
+}
+
 export function useFeed() {
   const [feed, setFeed] = useState<Feed | null>(null);
   const [loading, setLoading] = useState(true);
   const [offline, setOffline] = useState(false);
   const fetchedAt = useRef(0);
+  const seen = useRef(new Set<string>());
 
+  // Resolves to the number of stories not seen before, or null if the download failed.
   const refresh = useCallback(async () => {
     setLoading(true);
-    const abort = new AbortController();
-    const timer = setTimeout(() => abort.abort(), 10000);
     try {
-      // The host allows caching for 10 minutes, which would make a refresh return the old feed.
-      const res = await fetch(`${FEED_URL}?t=${Date.now()}`, { signal: abort.signal, headers: { 'Cache-Control': 'no-cache' } });
-      if (!res.ok) throw new Error(`Feed ${res.status}`);
-      const raw = await res.text();
-      setFeed(parse(raw));
+      const next = await download();
+      const added = next.feed.items.filter((s) => !seen.current.has(s.id)).length;
+      seen.current = new Set(next.feed.items.map((s) => s.id));
+      setFeed(next.feed);
       setOffline(false);
       fetchedAt.current = Date.now();
-      AsyncStorage.setItem(CACHE, raw).catch(() => {});
+      AsyncStorage.setItem(CACHE, next.raw).catch(() => {});
+      return added;
     } catch {
       setOffline(true);
+      return null;
     } finally {
-      clearTimeout(timer);
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     AsyncStorage.getItem(CACHE)
-      .then((raw) => raw && setFeed((current) => current ?? parse(raw)))
+      .then((raw) => {
+        if (!raw) return;
+        const cached = parse(raw);
+        seen.current = new Set(cached.items.map((s) => s.id));
+        setFeed((current) => current ?? cached);
+      })
       .catch(() => {})
       .finally(refresh);
     const sub = AppState.addEventListener('change', (state) => state === 'active' && Date.now() - fetchedAt.current > STALE_AFTER && refresh());

@@ -15,6 +15,9 @@ cd app; npm install; npx expo start
 A GitHub Action rebuilds it every hour and publishes it to
 <https://fortunatefogy.github.io/WhatsToday/feed.json>.
 
+The app first asks `https://whatstoday-feed.vercel.app/api/feed` (`feed/api/feed.mjs`), which builds
+the list on request and caches it for 5 minutes. Deploy changes with `vercel deploy --prod` in `feed/`.
+
 AI summaries need a free [Gemini key](https://aistudio.google.com/apikey), stored as a repository secret:
 
 ```powershell
