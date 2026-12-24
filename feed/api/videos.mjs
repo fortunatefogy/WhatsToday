@@ -10,7 +10,7 @@ export default async function handler(req, res) {
     const { partial, ...feed } = await buildVideos(key);
     last = feed;
     // One search per category costs quota, so the CDN keeps the list for hours.
-    res.setHeader('Cache-Control', `public, max-age=0, s-maxage=${partial ? 900 : 21600}`);
+    res.setHeader('Cache-Control', `public, max-age=0, s-maxage=${partial ? 900 : 7200}`);
     res.status(200).json(feed);
   } catch (error) {
     console.error(error.message);

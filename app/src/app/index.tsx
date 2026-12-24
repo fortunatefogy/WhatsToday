@@ -59,7 +59,7 @@ export default function Feed() {
     list.current?.scrollToOffset({ offset: 0, animated: false });
     const added = await refresh();
     if (added === null) return;
-    setNote(added ? `${added} new ${added === 1 ? 'story' : 'stories'}` : "You're up to date");
+    setNote(added ? `${added} new ${mode === 'videos' ? (added === 1 ? 'video' : 'videos') : added === 1 ? 'story' : 'stories'}` : "You're up to date");
     clearTimeout(noteTimer.current);
     noteTimer.current = setTimeout(() => setNote(''), 2500);
   };
@@ -155,7 +155,7 @@ export default function Feed() {
               showNew();
             }}
             style={styles.note}>
-            <Text style={[type.label, { color: color.white }]}>↑ {fresh} new {fresh === 1 ? 'story' : 'stories'}</Text>
+            <Text style={[type.label, { color: color.white }]}>↑ {fresh} new {mode === 'videos' ? (fresh === 1 ? 'video' : 'videos') : fresh === 1 ? 'story' : 'stories'}</Text>
           </Pressable>
         )}
         {!!note && (

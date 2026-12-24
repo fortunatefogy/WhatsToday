@@ -29,7 +29,7 @@ To build the feed on your own PC: `cd feed; npm install; npm run build; npm run 
 
 ## Videos
 
-`feed/api/videos.mjs` searches YouTube once per category and the CDN keeps the list for 6 hours. It needs a
+`feed/api/videos.mjs` searches YouTube once per category and the CDN keeps the list for 2 hours. It needs a
 YouTube Data API v3 key on Vercel. In `feed/`, run `vercel env add YOUTUBE_API_KEY production`, then
 `vercel deploy --prod`.
 
