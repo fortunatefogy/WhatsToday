@@ -14,7 +14,7 @@ export default function Layout() {
     <SafeAreaProvider>
       <SavedProvider>
         <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: color.bg }}>
-          <StatusBar style="light" />
+          <StatusBar style="dark" />
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.bg } }} />
         </SafeAreaView>
       </SavedProvider>

@@ -33,8 +33,8 @@ export function StoryImage({ uri, source, small }: { uri: string | null; source:
 }
 
 const styles = StyleSheet.create({
-  back: { backgroundColor: color.surface, alignItems: 'center', justifyContent: 'center', gap: 8, overflow: 'hidden' },
+  back: { backgroundColor: color.placeholder, alignItems: 'center', justifyContent: 'center', gap: 8, overflow: 'hidden' },
   badge: { width: 56, height: 56, borderRadius: 16, backgroundColor: color.shade, alignItems: 'center', justifyContent: 'center' },
   initials: { fontFamily: font.bold, fontSize: 16, color: color.white },
-  name: { fontFamily: font.heavy, fontSize: 30, letterSpacing: -0.8, color: color.white, textAlign: 'center', paddingHorizontal: 20 },
+  name: { fontFamily: font.heavy, fontSize: 30, letterSpacing: -0.8, color: color.ink, textAlign: 'center', paddingHorizontal: 20 },
 });

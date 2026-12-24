@@ -1,12 +1,13 @@
 export const color = {
-  bg: '#000000',
-  surface: '#1C1C1E',
-  card: '#151517',
-  ink: '#FFFFFF',
-  muted: '#A9A9B0',
+  bg: '#F2F2F7',
+  surface: '#FFFFFF',
+  ink: '#111114',
+  muted: '#636366',
   white: '#FFFFFF',
+  accent: '#D92D45',
   shade: 'rgba(0,0,0,0.5)',
-  soft: 'rgba(255,255,255,0.14)',
+  soft: 'rgba(0,0,0,0.05)',
+  placeholder: '#DCDDE4',
 };
 
 export const font = {
