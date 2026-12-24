@@ -14,7 +14,15 @@ export default function Feed() {
     [feed, topic],
   );
   const currentId = useRef<string | null>(null);
+  const list = useRef<FlatList>(null);
+  const reload = () => {
+    currentId.current = null;
+    list.current?.scrollToOffset({ offset: 0, animated: false });
+    refresh();
+  };
+  // Tapping the selected topic again refreshes from any story.
   const selectTopic = (id: string) => {
+    if (id === topic) return reload();
     currentId.current = null;
     setTopic(id);
   };
@@ -66,6 +74,7 @@ export default function Feed() {
           />
         ) : height > 0 && (
           <FlatList
+            ref={list}
             key={`${topic}-${height}-${feed.generatedAt}`}
             initialScrollIndex={Math.max(0, stories.findIndex((s) => s.id === currentId.current))}
             onMomentumScrollEnd={(e) => {
@@ -84,10 +93,7 @@ export default function Feed() {
             showsVerticalScrollIndicator={false}
             initialNumToRender={2}
             windowSize={5}
-            refreshControl={<RefreshControl refreshing={loading} onRefresh={() => {
-              currentId.current = null;
-              refresh();
-            }} colors={[color.emerald]} />}
+            refreshControl={<RefreshControl refreshing={loading} onRefresh={reload} colors={[color.emerald]} />}
           />
         )}
       </View>

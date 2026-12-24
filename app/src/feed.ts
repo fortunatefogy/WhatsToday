@@ -65,7 +65,8 @@ export function useFeed() {
     const abort = new AbortController();
     const timer = setTimeout(() => abort.abort(), 10000);
     try {
-      const res = await fetch(FEED_URL, { signal: abort.signal });
+      // The host allows caching for 10 minutes, which would make a refresh return the old feed.
+      const res = await fetch(`${FEED_URL}?t=${Date.now()}`, { signal: abort.signal, headers: { 'Cache-Control': 'no-cache' } });
       if (!res.ok) throw new Error(`Feed ${res.status}`);
       const raw = await res.text();
       setFeed(parse(raw));
