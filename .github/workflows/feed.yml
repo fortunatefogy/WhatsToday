@@ -1,0 +1,54 @@
+name: feed
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    defaults:
+      run:
+        working-directory: feed
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: feed/package-lock.json
+      - run: npm ci
+      - run: node --test
+      # The last published feed is the memory between runs; without it every story is summarised again.
+      - name: Restore previous feed
+        run: |
+          mkdir -p out
+          url="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/feed.json"
+          code=$(curl -sSL --retry 3 --max-time 60 -o out/feed.json -w '%{http_code}' "$url")
+          case "$code" in
+            200) echo "Loaded previous feed: $(jq '.items | length' out/feed.json) stories" ;;
+            404) echo "No previous feed yet"; rm -f out/feed.json ;;
+            *) echo "Previous feed returned $code; keeping the current deployment"; exit 1 ;;
+          esac
+      - run: node build.mjs
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: feed/out
+      - id: deploy
+        uses: actions/deploy-pages@v5

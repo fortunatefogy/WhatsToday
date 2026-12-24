@@ -1,0 +1,14 @@
+{
+  "name": "whatstoday-feed",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "serve": "node serve.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "entities": "^9.0.0",
+    "fast-xml-parser": "^5.12.1"
+  }
+}
