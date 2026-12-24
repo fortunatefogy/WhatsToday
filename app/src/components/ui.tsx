@@ -13,18 +13,17 @@ export function IconButton({ icon, label, onPress, active, soft }: { icon: IconN
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      style={({ pressed }) => [styles.icon, soft && { backgroundColor: color.cardSoft }, active && { backgroundColor: color.tag }, pressed && styles.pressed]}>
-      <Icon name={icon} size={22} color={active ? color.tagInk : soft ? color.white : color.ink} />
+      style={({ pressed }) => [styles.icon, soft && { backgroundColor: color.soft }, active && { backgroundColor: color.ink }, pressed && styles.pressed]}>
+      <Icon name={icon} size={22} color={active ? color.bg : color.ink} />
     </Pressable>
   );
 }
 
-export function Button({ title, icon, onPress, style, accent }: { title: string; icon?: IconName; onPress: () => void; style?: object; accent?: boolean }) {
-  const ink = accent ? color.ink : color.white;
+export function Button({ title, icon, onPress, style }: { title: string; icon?: IconName; onPress: () => void; style?: object }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.button, accent && { backgroundColor: color.coral }, style, pressed && styles.pressed]}>
-      {icon && <Icon name={icon} size={18} color={ink} />}
-      <Text style={[type.label, { color: ink }]}>{title}</Text>
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.button, style, pressed && styles.pressed]}>
+      {icon && <Icon name={icon} size={18} color={color.bg} />}
+      <Text style={[type.label, { color: color.bg }]}>{title}</Text>
     </Pressable>
   );
 }
@@ -81,7 +80,7 @@ export function Skeleton() {
 
   return (
     <Animated.View accessibilityLabel="Loading stories" style={{ flex: 1, opacity, padding: 14, paddingBottom: 30 }}>
-      <View style={{ flex: 1, borderRadius: 32, backgroundColor: color.skeleton, justifyContent: 'flex-end', padding: 20, gap: 12 }}>
+      <View style={{ flex: 1, borderRadius: 32, backgroundColor: color.card, justifyContent: 'flex-end', padding: 20, gap: 12 }}>
         {bar(112, 22)}
         {bar('100%', 28)}
         {bar('75%', 28)}
@@ -106,7 +105,7 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.8, transform: [{ scale: 0.96 }] },
   bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20 },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48 },
-  dot: { width: 14, height: 14, borderRadius: 5, backgroundColor: color.coral, transform: [{ rotate: '18deg' }] },
+  dot: { width: 14, height: 14, borderRadius: 5, backgroundColor: color.ink, transform: [{ rotate: '18deg' }] },
   header: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 20, paddingVertical: 12 },
   message: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 20 },
   center: { textAlign: 'center' },

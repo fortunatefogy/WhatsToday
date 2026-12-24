@@ -38,12 +38,12 @@ export function StoryCard({ story, position }: { story: Story; position: string 
           )}
         </View>
         <Text accessibilityRole="header" numberOfLines={3} style={[type.headline, { color: color.white }]}>{story.title}</Text>
-        <Text numberOfLines={6} style={[type.body, styles.summary]}>{story.summary}</Text>
-        <Text numberOfLines={1} style={[type.small, { color: color.cardText }]}>{story.source} · {ago(story.publishedAt)}</Text>
+        <Text numberOfLines={4} style={[type.body, styles.summary]}>{story.summary}</Text>
+        <Text numberOfLines={1} style={[type.small, { color: color.muted }]}>{story.source} · {ago(story.publishedAt)}</Text>
       </View>
 
       <View style={styles.actions}>
-        <Button title="Read story" accent style={{ flex: 1 }} onPress={() => WebBrowser.openBrowserAsync(story.url)} />
+        <Button title="Read story" style={{ flex: 1 }} onPress={() => WebBrowser.openBrowserAsync(story.url)} />
         <IconButton
           soft
           icon={isSaved ? 'bookmark' : 'bookmark-border'}
@@ -58,19 +58,18 @@ export function StoryCard({ story, position }: { story: Story; position: string 
 }
 
 const styles = StyleSheet.create({
-  card: {
-    flex: 1, borderRadius: 32, overflow: 'hidden', backgroundColor: color.card,
-    borderWidth: 1, borderColor: color.cardSoft,
-    boxShadow: '0px 12px 24px rgba(22,19,31,0.24), 0px 2px 6px rgba(22,19,31,0.14)',
-  },
-  image: { flex: 1, minHeight: 130, overflow: 'hidden', margin: 10, marginBottom: 0, borderRadius: 22 },
-  position: { position: 'absolute', top: 10, right: 10, backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4 },
+  card: { flex: 1, borderRadius: 28, overflow: 'hidden', backgroundColor: color.card, borderWidth: 1, borderColor: color.soft },
+  image: { flex: 1, minHeight: 200, overflow: 'hidden', marginBottom: -96 },
+  position: { position: 'absolute', top: 14, right: 14, backgroundColor: color.shade, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4 },
   positionText: { color: color.white },
-  content: { flexShrink: 1, paddingHorizontal: 20, paddingTop: 14, gap: 10, overflow: 'hidden' },
+  content: {
+    flexShrink: 1, paddingHorizontal: 20, paddingTop: 72, gap: 10, overflow: 'hidden',
+    backgroundImage: 'linear-gradient(to bottom, rgba(21,21,23,0) 0px, rgba(21,21,23,0.85) 72px, #151517 120px)',
+  },
   tags: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  tag: { backgroundColor: color.tag, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 3 },
-  tagText: { color: color.tagInk, fontFamily: type.label.fontFamily },
-  ai: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: color.cardSoft, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
-  summary: { color: color.cardText, flexShrink: 1, overflow: 'hidden' },
+  tag: { backgroundColor: color.soft, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 3 },
+  tagText: { color: color.white, fontFamily: type.label.fontFamily },
+  ai: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: color.soft, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
+  summary: { flexShrink: 1, overflow: 'hidden' },
   actions: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 16 },
 });

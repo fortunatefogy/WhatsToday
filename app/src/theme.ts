@@ -1,17 +1,12 @@
 export const color = {
-  bg: '#F2EFE8',
-  surface: '#FFFFFF',
-  ink: '#16131F',
-  muted: '#625E6B',
+  bg: '#000000',
+  surface: '#1C1C1E',
+  card: '#151517',
+  ink: '#FFFFFF',
+  muted: '#A9A9B0',
   white: '#FFFFFF',
-  shade: 'rgba(0,0,0,0.28)',
-  card: '#221D45',
-  cardText: '#C4BFE0',
-  cardSoft: 'rgba(255,255,255,0.13)',
-  tag: '#FFD84D',
-  tagInk: '#241A00',
-  coral: '#FF7A59',
-  skeleton: '#E3DFD5',
+  shade: 'rgba(0,0,0,0.5)',
+  soft: 'rgba(255,255,255,0.14)',
 };
 
 export const font = {

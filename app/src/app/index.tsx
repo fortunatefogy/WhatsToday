@@ -38,7 +38,7 @@ function Stack({ list, stories, height, start, onSettle, refreshing, onRefresh }
   const dim = (index: number) =>
     scrollY.interpolate({
       inputRange: [(index - 2) * height, (index - 1) * height, index * height],
-      outputRange: [0.5, 0.28, 0],
+      outputRange: [0.65, 0.4, 0],
       extrapolate: 'clamp',
     });
 
@@ -69,7 +69,7 @@ function Stack({ list, stories, height, start, onSettle, refreshing, onRefresh }
       initialNumToRender={3}
       windowSize={5}
       removeClippedSubviews={false}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[color.ink]} />}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[color.bg]} />}
     />
   );
 }
@@ -106,7 +106,7 @@ export default function Feed() {
     <View style={{ flex: 1 }}>
       {offline && feed && (
         <View accessibilityLiveRegion="polite" style={styles.banner}>
-          <Icon name="wifi-off" size={16} color={color.ink} />
+          <Icon name="wifi-off" size={16} color={color.bg} />
           <Text style={[type.small, styles.bannerText]}>You're offline. Showing stories from {ago(feed.generatedAt, true)}.</Text>
         </View>
       )}
@@ -123,7 +123,7 @@ export default function Feed() {
                 hitSlop={8}
                 onPress={() => selectTopic(t.id)}
                 style={[styles.chip, topic === t.id && styles.chipOn]}>
-                <Text style={[type.label, { color: topic === t.id ? color.white : color.ink }]}>{t.label}</Text>
+                <Text style={[type.label, { color: topic === t.id ? color.bg : color.ink }]}>{t.label}</Text>
               </Pressable>
             ))}
           </ScrollView>
@@ -161,7 +161,7 @@ export default function Feed() {
         )}
         {!!note && (
           <View accessibilityLiveRegion="polite" pointerEvents="none" style={styles.note}>
-            <Text style={[type.label, { color: color.white }]}>{note}</Text>
+            <Text style={[type.label, { color: color.bg }]}>{note}</Text>
           </View>
         )}
       </View>
@@ -172,8 +172,8 @@ export default function Feed() {
 const styles = StyleSheet.create({
   page: { paddingHorizontal: 14, paddingTop: 2, paddingBottom: 40 },
   dim: { ...StyleSheet.absoluteFill, borderRadius: 32, backgroundColor: color.bg },
-  banner: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 20, paddingVertical: 8, backgroundColor: color.tag },
-  bannerText: { flex: 1, color: color.tagInk },
+  banner: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 20, paddingVertical: 8, backgroundColor: color.ink },
+  bannerText: { flex: 1, color: color.bg },
   header: { paddingTop: 8, paddingBottom: 10, gap: 8 },
   note: { position: 'absolute', top: 12, alignSelf: 'center', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 999, backgroundColor: color.ink, zIndex: 20000, elevation: 8 },
   chips: { gap: 8, paddingHorizontal: 20 },

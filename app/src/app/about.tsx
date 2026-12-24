@@ -32,8 +32,8 @@ export default function About() {
         )}
 
         <View style={styles.note}>
-          <Icon name="auto-awesome" size={20} color={color.tagInk} />
-          <Text style={[type.small, { flex: 1, color: color.tagInk }]}>Summaries marked AI may contain mistakes. Always check the original.</Text>
+          <Icon name="auto-awesome" size={20} color={color.ink} />
+          <Text style={[type.small, { flex: 1, color: color.ink }]}>Summaries marked AI may contain mistakes. Always check the original.</Text>
         </View>
 
         <View style={styles.version}>
@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
     borderRadius: 16, backgroundColor: color.surface,
   },
   note: {
-    flexDirection: 'row', gap: 12, padding: 16, borderRadius: 22, backgroundColor: color.tag,
+    flexDirection: 'row', gap: 12, padding: 16, borderRadius: 22, backgroundColor: color.surface,
   },
   version: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 4 },
 });
