@@ -1,12 +1,24 @@
 import Constants from 'expo-constants';
 import * as WebBrowser from 'expo-web-browser';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { Icon, ScreenHeader } from '../components/ui';
 import { useFeed } from '../feed';
+import { notificationsOn, setNotifications } from '../notify';
 import { color, type } from '../theme';
 
 export default function About() {
   const { feed } = useFeed();
+  const [notify, setNotify] = useState(true);
+
+  useEffect(() => {
+    notificationsOn().then(setNotify);
+  }, []);
+
+  const toggle = (on: boolean) => {
+    setNotify(on);
+    setNotifications(on).catch(() => setNotify(!on));
+  };
 
   return (
     <View style={{ flex: 1 }}>
@@ -17,6 +29,11 @@ export default function About() {
           <Text style={type.body}>
             One full-screen tech story at a time. Swipe through short briefs from technology publishers, built for fast daily catch-ups.
           </Text>
+        </View>
+
+        <View style={styles.row}>
+          <Text style={type.title}>Notifications</Text>
+          <Switch accessibilityLabel="Notifications" value={notify} onValueChange={toggle} trackColor={{ true: color.accent }} />
         </View>
 
         {feed && (

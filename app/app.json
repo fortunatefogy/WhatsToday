@@ -35,7 +35,44 @@
           "backgroundColor": "#F2F2F7"
         }
       ],
-      "./plugins/with-short-object-paths"
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/android-icon-monochrome.png",
+          "color": "#D92D45"
+        }
+      ],
+      [
+        "react-native-android-widget",
+        {
+          "widgets": [
+            {
+              "name": "News",
+              "label": "WhatsToday news",
+              "description": "A tech story, changing through the day",
+              "minWidth": "250dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "resizeMode": "horizontal|vertical",
+              "updatePeriodMillis": 1800000
+            },
+            {
+              "name": "Videos",
+              "label": "WhatsToday videos",
+              "description": "A video worth watching, changing through the day",
+              "minWidth": "250dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "resizeMode": "horizontal|vertical",
+              "updatePeriodMillis": 1800000
+            }
+          ]
+        }
+      ],
+      "./plugins/with-short-object-paths",
+      "expo-background-task"
     ],
     "scheme": "whatstoday"
   }

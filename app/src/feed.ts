@@ -92,7 +92,29 @@ async function download(urls: string[]) {
   throw new Error('No feed URL');
 }
 
-export function useFeed(kind: keyof typeof SOURCES = 'news') {
+export type Kind = keyof typeof SOURCES;
+
+export async function cached(kind: Kind) {
+  try {
+    const raw = await AsyncStorage.getItem(SOURCES[kind].cache);
+    return raw ? parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+// For widgets and background work: the newest feed, or the last one kept.
+export async function load(kind: Kind) {
+  try {
+    const { raw, feed } = await download(SOURCES[kind].urls);
+    await AsyncStorage.setItem(SOURCES[kind].cache, raw);
+    return feed;
+  } catch {
+    return cached(kind);
+  }
+}
+
+export function useFeed(kind: Kind = 'news') {
   const { urls, cache } = SOURCES[kind];
   const [feed, setFeed] = useState<Feed | null>(null);
   const [loading, setLoading] = useState(true);
