@@ -2,7 +2,7 @@ import { type RefObject, useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { StoryCard } from '../components/StoryCard';
 import { Brand, Button, Icon, Message, Skeleton } from '../components/ui';
-import { ago, type Story, TOPICS, useFeed } from '../feed';
+import { ago, type Story, TOPICS, useFeed, VIDEO_TOPICS } from '../feed';
 import { color, type } from '../theme';
 
 function Pager({ list, stories, height, start, onSettle, refreshing, onRefresh }: {
@@ -40,7 +40,10 @@ function Pager({ list, stories, height, start, onSettle, refreshing, onRefresh }
 }
 
 export default function Feed() {
-  const { feed, loading, offline, refresh } = useFeed();
+  const news = useFeed('news');
+  const videos = useFeed('videos');
+  const [mode, setMode] = useState<'news' | 'videos'>('news');
+  const { feed, loading, offline, refresh } = mode === 'news' ? news : videos;
   const [topic, setTopic] = useState('all');
   const [height, setHeight] = useState(0);
   const stories = useMemo(
@@ -67,6 +70,14 @@ export default function Feed() {
     setTopic(id);
   };
 
+  const selectMode = (next: 'news' | 'videos') => {
+    if (next === mode) return;
+    currentId.current = null;
+    setTopic('all');
+    setNote('');
+    setMode(next);
+  };
+
   return (
     <View style={{ flex: 1 }}>
       {offline && feed && (
@@ -78,9 +89,21 @@ export default function Feed() {
 
       <View style={styles.header}>
         <Brand />
+        <View style={styles.modes}>
+          {(['news', 'videos'] as const).map((m) => (
+            <Pressable
+              key={m}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: mode === m }}
+              onPress={() => selectMode(m)}
+              style={[styles.mode, mode === m && styles.modeOn]}>
+              <Text style={type.label}>{m === 'news' ? 'News' : 'Videos'}</Text>
+            </Pressable>
+          ))}
+        </View>
         {(feed || loading) && (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-            {TOPICS.map((t) => (
+            {(mode === 'news' ? TOPICS : VIDEO_TOPICS).map((t) => (
               <Pressable
                 key={t.id}
                 accessibilityRole="button"
@@ -100,8 +123,8 @@ export default function Feed() {
           loading ? <Skeleton /> : (
             <Message
               art={<View style={styles.circle}><Icon name="cloud-off" size={40} color={color.ink} /></View>}
-              title="Couldn't load news"
-              body="Check your connection and refresh the feed to fetch the latest stories."
+              title={`Couldn't load ${mode}`}
+              body="Check your connection and refresh the feed to fetch the latest."
               action={<Button title="Try again" icon="refresh" onPress={refresh} />}
             />
           )
@@ -114,7 +137,7 @@ export default function Feed() {
           />
         ) : height > 0 && (
           <Pager
-            key={`${topic}-${height}-${feed.generatedAt}`}
+            key={`${mode}-${topic}-${height}-${feed.generatedAt}`}
             list={list}
             stories={stories}
             height={height}
@@ -140,6 +163,9 @@ const styles = StyleSheet.create({
   bannerText: { flex: 1, color: color.white },
   header: { paddingTop: 8, paddingBottom: 10, gap: 8 },
   note: { position: 'absolute', top: 12, alignSelf: 'center', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 999, backgroundColor: color.ink, zIndex: 20000, elevation: 8 },
+  modes: { flexDirection: 'row', marginHorizontal: 20, padding: 4, borderRadius: 14, backgroundColor: color.soft },
+  mode: { flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: 10 },
+  modeOn: { backgroundColor: color.surface },
   chips: { gap: 8, paddingHorizontal: 20 },
   chip: { paddingHorizontal: 16, paddingVertical: 7, borderRadius: 999, backgroundColor: color.surface },
   chipOn: { backgroundColor: color.accent },

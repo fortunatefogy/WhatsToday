@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { StoryImage } from '../components/StoryImage';
 import { Button, Icon, Message, ScreenHeader } from '../components/ui';
 import { ago } from '../feed';
@@ -27,7 +27,7 @@ export default function SavedScreen() {
           keyExtractor={(s) => s.id}
           contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 16, gap: 12 }}
           renderItem={({ item }) => (
-            <Pressable accessibilityRole="link" onPress={() => WebBrowser.openBrowserAsync(item.url)} style={styles.card}>
+            <Pressable accessibilityRole="link" onPress={() => (item.duration ? Linking.openURL(item.url) : WebBrowser.openBrowserAsync(item.url))} style={styles.card}>
               <View style={styles.thumb}>
                 <StoryImage uri={item.image} source={item.source} small />
               </View>

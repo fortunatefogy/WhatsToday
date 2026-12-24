@@ -27,4 +27,10 @@ gh secret set GEMINI_API_KEY -R fortunatefogy/WhatsToday
 To build the feed on your own PC: `cd feed; npm install; npm run build; npm run serve`, then set
 `EXPO_PUBLIC_FEED_URL` in `app/.env`.
 
+## Videos
+
+`feed/api/videos.mjs` searches YouTube once per category and the CDN keeps the list for 6 hours. It needs a
+YouTube Data API v3 key on Vercel. In `feed/`, run `vercel env add YOUTUBE_API_KEY production`, then
+`vercel deploy --prod`.
+
 Story titles, excerpts and images belong to their publishers. Each card links to the original.

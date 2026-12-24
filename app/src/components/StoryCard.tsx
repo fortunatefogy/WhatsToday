@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import * as WebBrowser from 'expo-web-browser';
-import { Share, StyleSheet, Text, View } from 'react-native';
+import { Linking, Share, StyleSheet, Text, View } from 'react-native';
 import { ago, type Story } from '../feed';
 import { useSaved } from '../saved';
 import { color, type } from '../theme';
@@ -11,6 +11,7 @@ export function StoryCard({ story }: { story: Story }) {
   const { saved, toggle } = useSaved();
   const isSaved = saved.some((s) => s.id === story.id);
 
+  const video = !!story.duration;
   const save = () => {
     Haptics.selectionAsync().catch(() => {});
     toggle(story);
@@ -18,20 +19,24 @@ export function StoryCard({ story }: { story: Story }) {
 
   return (
     <View style={styles.card}>
-      <View style={styles.image}>
+      <View style={video ? styles.video : styles.image}>
         <StoryImage uri={story.image} source={story.source} />
       </View>
 
-      <View style={styles.content}>
+      <View style={[styles.content, video && { flex: 1 }]}>
         <Text numberOfLines={1} style={[type.small, styles.source]}>
-          {story.source} · {ago(story.publishedAt)}{story.aiSummary ? ' · AI summary' : ''}
+          {story.source} · {ago(story.publishedAt)}{story.aiSummary ? ' · AI summary' : ''}{video ? ` · ${story.duration} · YouTube` : ''}
         </Text>
         <Text accessibilityRole="header" numberOfLines={3} style={type.headline}>{story.title}</Text>
-        <Text numberOfLines={5} style={[type.body, styles.summary]}>{story.summary}</Text>
+        <Text numberOfLines={video ? 8 : 5} style={[type.body, styles.summary]}>{story.summary}</Text>
       </View>
 
       <View style={styles.actions}>
-        <Button title="Read story" style={{ flex: 1 }} onPress={() => WebBrowser.openBrowserAsync(story.url)} />
+        <Button
+          title={video ? 'Watch on YouTube' : 'Read story'}
+          style={{ flex: 1 }}
+          onPress={() => (video ? Linking.openURL(story.url) : WebBrowser.openBrowserAsync(story.url))}
+        />
         <IconButton
           icon={isSaved ? 'bookmark' : 'bookmark-border'}
           label={isSaved ? 'Remove from saved' : 'Save story'}
@@ -47,6 +52,7 @@ export function StoryCard({ story }: { story: Story }) {
 const styles = StyleSheet.create({
   card: { flex: 1, borderRadius: 18, overflow: 'hidden', backgroundColor: color.surface },
   image: { flex: 1, minHeight: 160, overflow: 'hidden' },
+  video: { aspectRatio: 16 / 9, overflow: 'hidden' },
   content: { flexShrink: 1, paddingHorizontal: 18, paddingTop: 14, gap: 8, overflow: 'hidden' },
   source: { color: color.accent, fontFamily: type.label.fontFamily },
   summary: { flexShrink: 1, overflow: 'hidden' },

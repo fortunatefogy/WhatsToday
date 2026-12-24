@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, type ReactNode, useContext, useEffect, useState } from 'react';
-import type { Story } from './feed';
+import { expired, type Story } from './feed';
 
 const KEY = 'saved';
 const Saved = createContext<{ saved: Story[]; toggle: (story: Story) => void }>({ saved: [], toggle: () => {} });
@@ -11,7 +11,7 @@ export function SavedProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     AsyncStorage.getItem(KEY)
-      .then((raw) => setSaved(raw ? JSON.parse(raw) : []))
+      .then((raw) => setSaved(raw ? (JSON.parse(raw) as Story[]).filter((s) => !expired(s)) : []))
       .catch(() => setSaved([]));
   }, []);
 
