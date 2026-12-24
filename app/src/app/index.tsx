@@ -38,7 +38,7 @@ function Stack({ list, stories, height, start, onSettle, refreshing, onRefresh }
   const dim = (index: number) =>
     scrollY.interpolate({
       inputRange: [(index - 2) * height, (index - 1) * height, index * height],
-      outputRange: [0.2, 0.1, 0],
+      outputRange: [0.5, 0.28, 0],
       extrapolate: 'clamp',
     });
 
@@ -171,7 +171,7 @@ export default function Feed() {
 
 const styles = StyleSheet.create({
   page: { paddingHorizontal: 14, paddingTop: 2, paddingBottom: 40 },
-  dim: { ...StyleSheet.absoluteFill, borderRadius: 32, backgroundColor: color.ink },
+  dim: { ...StyleSheet.absoluteFill, borderRadius: 32, backgroundColor: color.bg },
   banner: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 20, paddingVertical: 8, backgroundColor: color.tag },
   bannerText: { flex: 1, color: color.tagInk },
   header: { paddingTop: 8, paddingBottom: 10, gap: 8 },

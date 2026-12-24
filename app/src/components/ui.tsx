@@ -13,17 +13,18 @@ export function IconButton({ icon, label, onPress, active, soft }: { icon: IconN
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      style={({ pressed }) => [styles.icon, soft && { backgroundColor: color.bg }, active && { backgroundColor: color.tag }, pressed && styles.pressed]}>
-      <Icon name={icon} size={22} color={active ? color.tagInk : color.ink} />
+      style={({ pressed }) => [styles.icon, soft && { backgroundColor: color.cardSoft }, active && { backgroundColor: color.tag }, pressed && styles.pressed]}>
+      <Icon name={icon} size={22} color={active ? color.tagInk : soft ? color.white : color.ink} />
     </Pressable>
   );
 }
 
-export function Button({ title, icon, onPress, style }: { title: string; icon?: IconName; onPress: () => void; style?: object }) {
+export function Button({ title, icon, onPress, style, accent }: { title: string; icon?: IconName; onPress: () => void; style?: object; accent?: boolean }) {
+  const ink = accent ? color.ink : color.white;
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.button, style, pressed && styles.pressed]}>
-      {icon && <Icon name={icon} size={18} color={color.white} />}
-      <Text style={[type.label, { color: color.white }]}>{title}</Text>
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.button, accent && { backgroundColor: color.coral }, style, pressed && styles.pressed]}>
+      {icon && <Icon name={icon} size={18} color={ink} />}
+      <Text style={[type.label, { color: ink }]}>{title}</Text>
     </Pressable>
   );
 }
