@@ -59,7 +59,7 @@ const SOURCES = {
   news: { urls: FEED_URLS, cache: 'feed' },
   videos: { urls: ['https://whatstoday-feed.vercel.app/api/videos'], cache: 'videos' },
 };
-const STALE_AFTER = 30 * 60 * 1000;
+const CHECK_EVERY = 5 * 60 * 1000;
 
 const isHttps = (u: unknown): u is string => typeof u === 'string' && u.startsWith('https://');
 
@@ -122,20 +122,31 @@ export function useFeed(kind: Kind = 'news') {
   const [feed, setFeed] = useState<Feed | null>(null);
   const [loading, setLoading] = useState(true);
   const [offline, setOffline] = useState(false);
-  const fetchedAt = useRef(0);
+  const [fresh, setFresh] = useState(0);
+  const pending = useRef<Awaited<ReturnType<typeof download>> | null>(null);
   const seen = useRef(new Set<string>());
+
+  const unseen = (items: Story[]) => items.filter((s) => !seen.current.has(s.id)).length;
+
+  const apply = useCallback(
+    (next: Awaited<ReturnType<typeof download>>) => {
+      pending.current = null;
+      setFresh(0);
+      seen.current = new Set(next.feed.items.map((s) => s.id));
+      setFeed(next.feed);
+      AsyncStorage.setItem(cache, next.raw).catch(() => {});
+    },
+    [cache],
+  );
 
   // Resolves to the number of stories not seen before, or null if the download failed.
   const refresh = useCallback(async () => {
     setLoading(true);
     try {
       const next = await download(urls);
-      const added = next.feed.items.filter((s) => !seen.current.has(s.id)).length;
-      seen.current = new Set(next.feed.items.map((s) => s.id));
-      setFeed(next.feed);
+      const added = unseen(next.feed.items);
+      apply(next);
       setOffline(false);
-      fetchedAt.current = Date.now();
-      AsyncStorage.setItem(cache, next.raw).catch(() => {});
       return added;
     } catch {
       setOffline(true);
@@ -143,7 +154,23 @@ export function useFeed(kind: Kind = 'news') {
     } finally {
       setLoading(false);
     }
-  }, [urls, cache]);
+  }, [urls, apply]);
+
+  // Looks for new stories without touching the list, so reading is never interrupted.
+  const check = useCallback(async () => {
+    try {
+      const next = await download(urls);
+      const added = unseen(next.feed.items);
+      setOffline(false);
+      if (!added) return;
+      pending.current = next;
+      setFresh(added);
+    } catch {}
+  }, [urls]);
+
+  const showNew = useCallback(() => {
+    if (pending.current) apply(pending.current);
+  }, [apply]);
 
   useEffect(() => {
     AsyncStorage.getItem(cache)
@@ -155,9 +182,13 @@ export function useFeed(kind: Kind = 'news') {
       })
       .catch(() => {})
       .finally(refresh);
-    const sub = AppState.addEventListener('change', (state) => state === 'active' && Date.now() - fetchedAt.current > STALE_AFTER && refresh());
-    return () => sub.remove();
-  }, [cache, refresh]);
+    const sub = AppState.addEventListener('change', (state) => state === 'active' && check());
+    const timer = setInterval(() => AppState.currentState === 'active' && check(), CHECK_EVERY);
+    return () => {
+      sub.remove();
+      clearInterval(timer);
+    };
+  }, [cache, refresh, check]);
 
-  return { feed, loading, offline, refresh };
+  return { feed, loading, offline, refresh, fresh, showNew };
 }

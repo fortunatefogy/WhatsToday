@@ -43,7 +43,7 @@ export default function Feed() {
   const news = useFeed('news');
   const videos = useFeed('videos');
   const [mode, setMode] = useState<'news' | 'videos'>('news');
-  const { feed, loading, offline, refresh } = mode === 'news' ? news : videos;
+  const { feed, loading, offline, refresh, fresh, showNew } = mode === 'news' ? news : videos;
   const [topic, setTopic] = useState('all');
   const [height, setHeight] = useState(0);
   const stories = useMemo(
@@ -146,6 +146,17 @@ export default function Feed() {
             refreshing={loading}
             onRefresh={reload}
           />
+        )}
+        {!note && fresh > 0 && (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              currentId.current = null;
+              showNew();
+            }}
+            style={styles.note}>
+            <Text style={[type.label, { color: color.white }]}>↑ {fresh} new {fresh === 1 ? 'story' : 'stories'}</Text>
+          </Pressable>
         )}
         {!!note && (
           <View accessibilityLiveRegion="polite" pointerEvents="none" style={styles.note}>
