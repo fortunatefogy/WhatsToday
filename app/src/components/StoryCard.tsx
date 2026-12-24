@@ -1,11 +1,21 @@
 import * as Haptics from 'expo-haptics';
-import * as WebBrowser from 'expo-web-browser';
+import { router } from 'expo-router';
 import { Linking, Share, StyleSheet, Text, View } from 'react-native';
 import { ago, type Story } from '../feed';
 import { useSaved } from '../saved';
 import { color, type } from '../theme';
 import { StoryImage } from './StoryImage';
 import { Button, Icon, IconButton } from './ui';
+
+// Held here because route parameters are URL-decoded, which can corrupt a story's text.
+export let opened: Story | null = null;
+
+// Videos open in the YouTube app; articles open on the reader screen.
+export function openStory(story: Story) {
+  if (story.duration) return Linking.openURL(story.url);
+  opened = story;
+  router.push('/reader');
+}
 
 export function StoryCard({ story }: { story: Story }) {
   const { saved, toggle } = useSaved();
@@ -35,7 +45,7 @@ export function StoryCard({ story }: { story: Story }) {
         <Button
           title={video ? 'Watch on YouTube' : 'Read story'}
           style={{ flex: 1 }}
-          onPress={() => (video ? Linking.openURL(story.url) : WebBrowser.openBrowserAsync(story.url))}
+          onPress={() => openStory(story)}
         />
         <IconButton
           icon={isSaved ? 'bookmark' : 'bookmark-border'}
