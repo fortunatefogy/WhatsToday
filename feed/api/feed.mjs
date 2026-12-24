@@ -14,6 +14,7 @@ export default async function handler(req, res) {
     const previous = { items: [...(last?.items ?? []), ...(published?.items ?? [])] };
     last = await buildFeed(previous, { timeout: 5000, maxPages: 20 });
     // No stale-while-revalidate: a pull must not get the old list back.
+    res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=300');
     res.status(200).json(last);
   } catch (error) {

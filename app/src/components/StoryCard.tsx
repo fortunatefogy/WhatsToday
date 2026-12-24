@@ -1,76 +1,72 @@
-import { LinearGradient } from 'expo-linear-gradient';
+import * as Haptics from 'expo-haptics';
 import * as WebBrowser from 'expo-web-browser';
 import { Share, StyleSheet, Text, View } from 'react-native';
 import { ago, type Story, tagFor } from '../feed';
 import { useSaved } from '../saved';
-import { color, type } from '../theme';
+import { color, colorFor, type } from '../theme';
 import { StoryImage } from './StoryImage';
 import { Button, Icon, IconButton } from './ui';
 
-export function StoryCard({ story, height, position }: { story: Story; height: number; position: string }) {
+export function StoryCard({ story, position }: { story: Story; position: string }) {
   const { saved, toggle } = useSaved();
   const isSaved = saved.some((s) => s.id === story.id);
+  const tint = colorFor(story);
+  const save = () => {
+    Haptics.selectionAsync().catch(() => {});
+    toggle(story);
+  };
 
   return (
-    <View style={{ height }}>
+    <View style={[styles.card, { backgroundColor: tint }]}>
       <View style={styles.image}>
         <StoryImage uri={story.image} source={story.source} />
-        <LinearGradient colors={['rgba(255,255,255,0)', color.white]} style={styles.fade} />
+        <View style={styles.position}>
+          <Text style={[type.small, styles.positionText]}>{position}</Text>
+        </View>
       </View>
 
       <View style={styles.content}>
-        <View style={styles.row}>
+        <View style={styles.tags}>
           <View style={styles.tag}>
-            <Text style={[type.mono, styles.tagText]}>{tagFor(story)}</Text>
+            <Text style={[type.small, styles.tagText]}>{tagFor(story)}</Text>
           </View>
-          <View style={styles.position}>
-            <Icon name="swipe-vertical" size={14} color={color.pine} />
-            <Text style={type.mono}>{position}</Text>
-          </View>
-        </View>
-
-        <Text accessibilityRole="header" numberOfLines={2} style={type.headline}>{story.title}</Text>
-        <Text numberOfLines={9} style={[type.body, styles.summary]}>{story.summary}</Text>
-
-        <View style={styles.meta}>
-          <Text numberOfLines={1} style={[type.label, { flexShrink: 1 }]}>{story.source}</Text>
-          <Text style={type.mono}>· {ago(story.publishedAt)}</Text>
           {story.aiSummary && (
             <View style={styles.ai}>
-              <Icon name="auto-awesome" size={13} color={color.emerald} />
-              <Text style={[type.mono, { color: color.emerald }]}>AI summary</Text>
+              <Icon name="auto-awesome" size={13} color={color.white} />
+              <Text style={[type.small, { color: color.white }]}>AI summary</Text>
             </View>
           )}
         </View>
+        <Text accessibilityRole="header" numberOfLines={3} style={[type.headline, { color: color.white }]}>{story.title}</Text>
+        <Text numberOfLines={6} style={[type.body, styles.summary]}>{story.summary}</Text>
+        <Text numberOfLines={1} style={[type.small, { color: color.onColor }]}>{story.source} · {ago(story.publishedAt)}</Text>
       </View>
 
       <View style={styles.actions}>
-        <Button title="Read full story" style={{ flex: 1 }} onPress={() => WebBrowser.openBrowserAsync(story.url)} />
+        <Button title="Read story" light style={{ flex: 1 }} onPress={() => WebBrowser.openBrowserAsync(story.url)} />
         <IconButton
+          onColor
           icon={isSaved ? 'bookmark' : 'bookmark-border'}
           label={isSaved ? 'Remove from saved' : 'Save story'}
           active={isSaved}
-          onPress={() => toggle(story)}
+          onPress={save}
         />
-        <IconButton icon="share" label="Share story" onPress={() => Share.share({ message: `${story.title}\n${story.url}` })} />
+        <IconButton onColor icon="share" label="Share story" onPress={() => Share.share({ message: `${story.title}\n${story.url}` })} />
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  image: { flex: 1, minHeight: 100, overflow: 'hidden' },
-  fade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 100 },
-  content: { flexShrink: 1, paddingHorizontal: 20, gap: 12, overflow: 'hidden' },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  tag: { backgroundColor: color.sage, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2 },
-  tagText: { color: color.emerald, textTransform: 'uppercase' },
-  position: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  summary: { flexShrink: 1, overflow: 'hidden' },
-  meta: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  ai: {
-    marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 2,
-    borderRadius: 6, borderWidth: 1, borderColor: color.sage, backgroundColor: color.alabaster,
-  },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 16 },
+  card: { flex: 1, borderRadius: 32, overflow: 'hidden' },
+  image: { flex: 1, minHeight: 130, overflow: 'hidden', borderBottomLeftRadius: 32, borderBottomRightRadius: 32 },
+  position: { position: 'absolute', top: 14, right: 14, backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4 },
+  positionText: { color: color.white },
+  content: { flexShrink: 1, paddingHorizontal: 20, paddingTop: 16, gap: 10, overflow: 'hidden' },
+  tags: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  tag: { backgroundColor: color.tag, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 3 },
+  tagText: { color: color.tagInk, fontFamily: type.label.fontFamily },
+  ai: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: color.shade, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
+  summary: { color: color.onColor, flexShrink: 1, overflow: 'hidden' },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 16 },
 });

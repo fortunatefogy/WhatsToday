@@ -1,26 +1,39 @@
+import type { Story } from './feed';
+
 export const color = {
-  emerald: '#00412E',
-  sage: '#96BF8A',
-  alabaster: '#E8EAE5',
+  bg: '#F2EFE8',
+  surface: '#FFFFFF',
+  ink: '#16131F',
+  muted: '#625E6B',
   white: '#FFFFFF',
-  pine: '#2D5A47',
-  skeleton: '#F2F3F0',
-  skeletonAccent: '#DAE9D6',
+  onColor: '#ECEAFF',
+  shade: 'rgba(0,0,0,0.28)',
+  tag: '#FFD84D',
+  tagInk: '#241A00',
+  coral: '#FF7A59',
+  skeleton: '#E3DFD5',
 };
 
+// One card colour per topic, each dark enough for white text.
+const topicColors: Record<string, string> = {
+  'model-release': '#4B3FD6',
+  ai: '#00705F',
+  startups: '#B83A0B',
+  gadgets: '#B0175C',
+};
+export const colorFor = (story: Story) => topicColors[story.topics[0]] ?? '#1D4ED8';
+
 export const font = {
-  headline: 'Gelasio_700Bold',
-  body: 'PTSans_400Regular',
-  bold: 'PTSans_700Bold',
-  mono: 'PTMono_400Regular',
+  medium: 'PlusJakartaSans_500Medium',
+  bold: 'PlusJakartaSans_700Bold',
+  heavy: 'PlusJakartaSans_800ExtraBold',
 };
 
 export const type = {
-  brand: { fontFamily: font.headline, fontSize: 22, lineHeight: 28, color: color.emerald },
-  headline: { fontFamily: font.headline, fontSize: 26, lineHeight: 32, color: color.emerald },
-  title: { fontFamily: font.bold, fontSize: 16, lineHeight: 22, color: color.emerald },
-  body: { fontFamily: font.body, fontSize: 16, lineHeight: 24, color: color.pine },
-  small: { fontFamily: font.body, fontSize: 14, lineHeight: 20, color: color.pine },
-  label: { fontFamily: font.bold, fontSize: 14, lineHeight: 20, color: color.emerald },
-  mono: { fontFamily: font.mono, fontSize: 12, lineHeight: 16, letterSpacing: 0.6, color: color.pine },
+  brand: { fontFamily: font.heavy, fontSize: 24, lineHeight: 30, letterSpacing: -0.6, color: color.ink },
+  headline: { fontFamily: font.heavy, fontSize: 27, lineHeight: 32, letterSpacing: -0.7, color: color.ink },
+  title: { fontFamily: font.bold, fontSize: 15, lineHeight: 21, color: color.ink },
+  body: { fontFamily: font.medium, fontSize: 15, lineHeight: 23, color: color.muted },
+  small: { fontFamily: font.medium, fontSize: 13, lineHeight: 19, color: color.muted },
+  label: { fontFamily: font.bold, fontSize: 14, lineHeight: 20, color: color.ink },
 } as const;

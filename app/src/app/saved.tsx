@@ -13,10 +13,10 @@ export default function SavedScreen() {
 
   return (
     <View style={{ flex: 1 }}>
-      <ScreenHeader title="Saved" right={saved.length > 0 && <Text style={type.mono}>{count}</Text>} />
+      <ScreenHeader title="Saved" right={saved.length > 0 && <Text style={type.small}>{count}</Text>} />
       {!saved.length ? (
         <Message
-          art={<View style={styles.art}><Icon name="bookmark-border" size={64} color={color.emerald} /></View>}
+          art={<View style={styles.art}><Icon name="bookmark-border" size={64} color={color.ink} /></View>}
           title="Nothing saved yet"
           body="Tap the bookmark on a story to keep it here."
           action={<Button title="Browse stories" onPress={() => router.back()} />}
@@ -36,7 +36,7 @@ export default function SavedScreen() {
                 <Text numberOfLines={1} style={type.small}>{item.source} · {ago(item.publishedAt)}</Text>
               </View>
               <Pressable accessibilityRole="button" accessibilityLabel="Remove from saved" onPress={() => toggle(item)} style={styles.remove}>
-                <Icon name="bookmark" size={24} color={color.emerald} />
+                <Icon name="bookmark" size={24} color={color.ink} />
               </Pressable>
             </Pressable>
           )}
@@ -49,12 +49,12 @@ export default function SavedScreen() {
 const styles = StyleSheet.create({
   art: {
     width: 144, height: 144, borderRadius: 72, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: color.alabaster, borderWidth: 1, borderColor: color.sage,
+    backgroundColor: color.surface,
   },
   card: {
-    flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 16,
-    backgroundColor: color.alabaster, borderWidth: 1, borderColor: color.sage,
+    flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 22,
+    backgroundColor: color.surface,
   },
-  thumb: { width: 72, height: 72, borderRadius: 12, overflow: 'hidden' },
+  thumb: { width: 72, height: 72, borderRadius: 16, overflow: 'hidden' },
   remove: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
 });

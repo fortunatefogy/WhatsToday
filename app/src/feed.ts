@@ -63,7 +63,7 @@ async function download() {
     const timer = setTimeout(() => abort.abort(), n < FEED_URLS.length - 1 ? 20000 : 10000);
     try {
       // GitHub Pages allows caching for 10 minutes, which would make a refresh return the old feed.
-      const res = await fetch(url.endsWith('.json') ? `${url}?t=${Date.now()}` : url, { signal: abort.signal, headers: { 'Cache-Control': 'no-cache' } });
+      const res = await fetch(url.endsWith('.json') ? `${url}?t=${Date.now()}` : url, { signal: abort.signal });
       if (!res.ok) throw new Error(`Feed ${res.status}`);
       const raw = await res.text();
       return { raw, feed: parse(raw) };

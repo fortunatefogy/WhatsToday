@@ -21,24 +21,24 @@ export default function About() {
 
         {feed && (
           <View style={{ gap: 8 }}>
-            <Text style={[type.mono, { color: color.emerald }]}>SOURCES</Text>
+            <Text style={type.label}>Sources</Text>
             {feed.sources.map((s) => (
               <Pressable key={s.name} accessibilityRole="link" onPress={() => WebBrowser.openBrowserAsync(s.url)} style={styles.row}>
                 <Text style={type.title}>{s.name}</Text>
-                <Icon name="open-in-new" size={20} color={color.pine} />
+                <Icon name="open-in-new" size={20} color={color.muted} />
               </Pressable>
             ))}
           </View>
         )}
 
         <View style={styles.note}>
-          <Icon name="auto-awesome" size={20} color={color.emerald} />
-          <Text style={[type.small, { flex: 1, color: color.emerald }]}>Summaries marked AI may contain mistakes. Always check the original.</Text>
+          <Icon name="auto-awesome" size={20} color={color.tagInk} />
+          <Text style={[type.small, { flex: 1, color: color.tagInk }]}>Summaries marked AI may contain mistakes. Always check the original.</Text>
         </View>
 
         <View style={styles.version}>
           <Text style={type.small}>App version</Text>
-          <Text style={type.mono}>v{Constants.expoConfig?.version}</Text>
+          <Text style={type.small}>v{Constants.expoConfig?.version}</Text>
         </View>
       </ScrollView>
     </View>
@@ -49,11 +49,10 @@ const styles = StyleSheet.create({
   page: { paddingHorizontal: 20, paddingVertical: 24, gap: 24 },
   row: {
     minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16,
-    borderRadius: 12, backgroundColor: color.alabaster, borderWidth: 1, borderColor: color.sage,
+    borderRadius: 16, backgroundColor: color.surface,
   },
   note: {
-    flexDirection: 'row', gap: 12, padding: 16, borderRadius: 16,
-    backgroundColor: color.skeletonAccent, borderWidth: 1, borderColor: color.sage,
+    flexDirection: 'row', gap: 12, padding: 16, borderRadius: 22, backgroundColor: color.tag,
   },
   version: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 4 },
 });

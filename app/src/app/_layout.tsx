@@ -1,6 +1,4 @@
-import { Gelasio_700Bold } from '@expo-google-fonts/gelasio';
-import { PTMono_400Regular } from '@expo-google-fonts/pt-mono';
-import { PTSans_400Regular, PTSans_700Bold } from '@expo-google-fonts/pt-sans';
+import { PlusJakartaSans_500Medium, PlusJakartaSans_700Bold, PlusJakartaSans_800ExtraBold } from '@expo-google-fonts/plus-jakarta-sans';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -9,15 +7,15 @@ import { SavedProvider } from '../saved';
 import { color } from '../theme';
 
 export default function Layout() {
-  const [loaded, error] = useFonts({ Gelasio_700Bold, PTMono_400Regular, PTSans_400Regular, PTSans_700Bold });
+  const [loaded, error] = useFonts({ PlusJakartaSans_500Medium, PlusJakartaSans_700Bold, PlusJakartaSans_800ExtraBold });
   if (!loaded && !error) return null;
 
   return (
     <SafeAreaProvider>
       <SavedProvider>
-        <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: color.white }}>
+        <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: color.bg }}>
           <StatusBar style="dark" />
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.white } }} />
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.bg } }} />
         </SafeAreaView>
       </SavedProvider>
     </SafeAreaProvider>
