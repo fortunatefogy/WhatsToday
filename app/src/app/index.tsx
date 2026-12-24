@@ -5,7 +5,7 @@ import { Brand, Button, Icon, Message, Skeleton } from '../components/ui';
 import { ago, type Story, TOPICS, useFeed } from '../feed';
 import { color, type } from '../theme';
 
-const PEEK = 12;
+const PEEK = 16;
 
 // Draws earlier cards above later ones, so the next story waits behind the current one.
 function Cell({ index, style, ...props }: ViewProps & { index: number; style?: StyleProp<ViewStyle> }) {
@@ -35,6 +35,13 @@ function Stack({ list, stories, height, start, onSettle, refreshing, onRefresh }
     };
   };
 
+  const dim = (index: number) =>
+    scrollY.interpolate({
+      inputRange: [(index - 2) * height, (index - 1) * height, index * height],
+      outputRange: [0.2, 0.1, 0],
+      extrapolate: 'clamp',
+    });
+
   return (
     <Animated.FlatList
       ref={list}
@@ -42,7 +49,10 @@ function Stack({ list, stories, height, start, onSettle, refreshing, onRefresh }
       keyExtractor={(s: Story) => s.id}
       renderItem={({ item, index }: { item: Story; index: number }) => (
         <Animated.View style={[styles.page, { height }, depth(index)]}>
-          <StoryCard story={item} position={`${index + 1} / ${stories.length}`} />
+          <View style={{ flex: 1 }}>
+            <StoryCard story={item} position={`${index + 1} / ${stories.length}`} />
+            <Animated.View pointerEvents="none" style={[styles.dim, { opacity: dim(index) }]} />
+          </View>
         </Animated.View>
       )}
       CellRendererComponent={Cell}
@@ -160,7 +170,8 @@ export default function Feed() {
 }
 
 const styles = StyleSheet.create({
-  page: { paddingHorizontal: 14, paddingTop: 2, paddingBottom: 30 },
+  page: { paddingHorizontal: 14, paddingTop: 2, paddingBottom: 40 },
+  dim: { ...StyleSheet.absoluteFill, borderRadius: 32, backgroundColor: color.ink },
   banner: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 20, paddingVertical: 8, backgroundColor: color.tag },
   bannerText: { flex: 1, color: color.tagInk },
   header: { paddingTop: 8, paddingBottom: 10, gap: 8 },

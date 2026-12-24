@@ -1,27 +1,15 @@
-import type { Story } from './feed';
-
 export const color = {
   bg: '#F2EFE8',
   surface: '#FFFFFF',
   ink: '#16131F',
   muted: '#625E6B',
   white: '#FFFFFF',
-  onColor: '#ECEAFF',
   shade: 'rgba(0,0,0,0.28)',
   tag: '#FFD84D',
   tagInk: '#241A00',
   coral: '#FF7A59',
   skeleton: '#E3DFD5',
 };
-
-// One card colour per topic, each dark enough for white text.
-const topicColors: Record<string, string> = {
-  'model-release': '#4B3FD6',
-  ai: '#00705F',
-  startups: '#B83A0B',
-  gadgets: '#B0175C',
-};
-export const colorFor = (story: Story) => topicColors[story.topics[0]] ?? '#1D4ED8';
 
 export const font = {
   medium: 'PlusJakartaSans_500Medium',

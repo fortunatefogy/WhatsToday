@@ -7,24 +7,23 @@ import { color, type } from '../theme';
 export type IconName = ComponentProps<typeof MaterialIcons>['name'];
 export const Icon = MaterialIcons;
 
-export function IconButton({ icon, label, onPress, active, onColor }: { icon: IconName; label: string; onPress: () => void; active?: boolean; onColor?: boolean }) {
+export function IconButton({ icon, label, onPress, active, soft }: { icon: IconName; label: string; onPress: () => void; active?: boolean; soft?: boolean }) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      style={({ pressed }) => [styles.icon, onColor && { backgroundColor: color.shade }, active && { backgroundColor: color.tag }, pressed && styles.pressed]}>
-      <Icon name={icon} size={22} color={active ? color.tagInk : onColor ? color.white : color.ink} />
+      style={({ pressed }) => [styles.icon, soft && { backgroundColor: color.bg }, active && { backgroundColor: color.tag }, pressed && styles.pressed]}>
+      <Icon name={icon} size={22} color={active ? color.tagInk : color.ink} />
     </Pressable>
   );
 }
 
-export function Button({ title, icon, onPress, style, light }: { title: string; icon?: IconName; onPress: () => void; style?: object; light?: boolean }) {
-  const ink = light ? color.ink : color.white;
+export function Button({ title, icon, onPress, style }: { title: string; icon?: IconName; onPress: () => void; style?: object }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.button, light && { backgroundColor: color.white }, style, pressed && styles.pressed]}>
-      {icon && <Icon name={icon} size={18} color={ink} />}
-      <Text style={[type.label, { color: ink }]}>{title}</Text>
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.button, style, pressed && styles.pressed]}>
+      {icon && <Icon name={icon} size={18} color={color.white} />}
+      <Text style={[type.label, { color: color.white }]}>{title}</Text>
     </Pressable>
   );
 }
