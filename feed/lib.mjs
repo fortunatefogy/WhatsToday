@@ -115,7 +115,7 @@ export function pageMeta(html) {
   };
 }
 
-const RELEASE = /\b(introduc\w*|launch\w*|releas\w*|unveil\w*|announc\w*|debut\w*|ships|open[- ]sourc\w*|now available|rolls? out|previews?)\b/i;
+const RELEASE = /\b(introduc\w*|launch\w*|releas\w*|unveil\w*|announc\w*|debut\w*|ships|open[- ]sourc(?:es|ed|ing)|now available|rolls? out|previews?)\b/i;
 const MODEL = /\b(GPT-[\w.]+|GPT ?\d|Claude|Gemini|\w*Gemma|Llama|Mistral|Qwen|DeepSeek|Kimi|Grok|Nemotron|Opus|Sonnet|Haiku|Sora|Veo|LLM|(AI|language|reasoning|foundation|multimodal|vision|voice|open|world) models?)\b/i;
 const TOPICS = {
   ai: /\b(AI|A\.I\.|artificial intelligence|LLMs?|machine learning|OpenAI|Anthropic|DeepMind|ChatGPT|Claude|Gemini|Copilot|chatbots?|agentic|neural)\b/,
@@ -131,8 +131,9 @@ export function topicsFor({ title, excerpt, source }) {
   if (STARTUP_PRESS.includes(source) && !topics.includes('startups')) topics.push('startups');
   if (DEV.includes(source)) topics.push('dev');
   if (GROWTH.includes(source)) topics.push('growth');
+  const kind = SOURCES.find((s) => s.name === source)?.kind;
   const plain = title.replace(/[\u2010\u2011]/g, '-');
-  if ((RELEASE.test(plain) && MODEL.test(plain)) || SOURCES.some((s) => s.name === source && s.kind === 'models')) topics.unshift('model-release');
+  if (kind === 'models' || (kind !== 'releases' && RELEASE.test(plain) && MODEL.test(plain))) topics.unshift('model-release');
   return topics;
 }
 

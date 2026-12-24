@@ -16,6 +16,9 @@ test('model releases are strict', () => {
   assert.ok(t('Introducing GPT\u20116.2 Cyber').includes('model-release'));
   assert.ok(t('Introducing EmbeddingGemma for Biomedicine').includes('model-release'));
   assert.ok(!t('Why AI models make mistakes').includes('model-release'));
+  assert.ok(!t('OpenAI Skydive already has a free, open-source alternative for Claude').includes('model-release'));
+  assert.ok(t('SenseTime open-sources 4B AI model').includes('model-release'));
+  assert.ok(!topicsFor({ title: 'Qwen Code Release v0.31.1', excerpt: '', source: 'Qwen Code' }).includes('model-release'));
 });
 
 test('merges the same story and keeps the first', () => {
