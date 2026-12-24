@@ -108,14 +108,16 @@ for (const item of kept) {
   if (current.length > (item.summary?.length ?? 0)) item.summary = current;
   item.summary ??= '';
 }
+// A headline alone is not worth a card. Hidden stories are read again on the next run.
+const readable = kept.filter((i) => i.summary);
 
-if (hasKey) await summarize(kept, gemini);
+if (hasKey) await summarize(readable, gemini);
 else console.log('No GEMINI_API_KEY in feed/.env: showing the feed text instead of AI summaries.');
 
 const out = {
   generatedAt: new Date().toISOString(),
   sources: SOURCES.map(({ name, url }) => ({ name, url })),
-  items: kept.map(({ id, title, summary, aiSummary, image, source, url, publishedAt, topics }) =>
+  items: readable.map(({ id, title, summary, aiSummary, image, source, url, publishedAt, topics }) =>
     ({ id, title, summary, aiSummary, image, source, url, publishedAt: new Date(publishedAt).toISOString(), topics })),
 };
 
@@ -123,6 +125,6 @@ await mkdir(new URL('./out/', import.meta.url), { recursive: true });
 await writeFile(new URL('./out/feed.tmp', import.meta.url), JSON.stringify(out));
 await rename(new URL('./out/feed.tmp', import.meta.url), OUT);
 
-const count = (key) => kept.filter(key).length;
-console.log(`${kept.length} stories from ${new Set(kept.map((i) => i.source)).size} sources; `
+const count = (key) => readable.filter(key).length;
+console.log(`${readable.length} stories from ${new Set(readable.map((i) => i.source)).size} sources; `
   + `${count((i) => i.image)} with image, ${count((i) => i.aiSummary)} AI summaries, ${count((i) => i.topics.includes('model-release'))} model releases`);
