@@ -1,6 +1,6 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { SOURCES } from './sources.mjs';
-import { LABS, cleanUrl, dedupe, idFor, maxAge, pageMeta, parseFeed, summarize, topicsFor, trimWords } from './lib.mjs';
+import { LABS, cleanUrl, dedupe, idFor, maxAge, needsPage, pageMeta, parseFeed, summarize, topicsFor, trimWords } from './lib.mjs';
 
 const OUT = new URL('./out/feed.json', import.meta.url);
 try { process.loadEnvFile(new URL('./.env', import.meta.url)); } catch {}
@@ -89,15 +89,16 @@ const kept = dedupe(items)
   .filter((i) => LABS.includes(i.source) || ++others <= 200);
 
 const hasKey = Boolean(process.env.GEMINI_API_KEY);
-const needsPage = (i) => (!known.has(i.id) || (hasKey && i.ai && !i.aiSummary)) && (!i.image || i.excerpt.split(' ').length < 40);
-await pool(kept.filter(needsPage), 8, async (item) => {
+await pool(kept.filter((i) => needsPage(i, known.get(i.id), hasKey)), 8, async (item) => {
   try {
     const page = pageMeta(await get(item.url));
     item.image ??= page.image;
     // Only AI sources get the article body; others keep what the publisher put in its feed or preview tags.
     const better = item.ai ? page.body || page.description : page.description;
     if (better.length > item.excerpt.length) item.excerpt = better;
-  } catch {}
+  } catch (error) {
+    console.warn(`${item.source}: ${error.message}`);
+  }
 });
 
 // Known stories skip the page fetch, so keep an earlier summary that is fuller than the feed's text.

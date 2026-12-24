@@ -122,6 +122,12 @@ export function dedupe(items) {
   return kept.map((k) => k.item);
 }
 
+// A story is read from its page when it is new, when an earlier read left it blank, or when the AI still needs its text.
+export function needsPage(item, old, hasKey) {
+  const retry = !old || !old.summary || !old.image || (hasKey && item.ai && !item.aiSummary);
+  return Boolean(retry) && (!item.image || item.excerpt.split(' ').length < 40);
+}
+
 export async function summarize(items, ask, { batch = 15, maxCalls = 5 } = {}) {
   const todo = items.filter((i) => i.ai && !i.aiSummary && i.excerpt.split(' ').length >= 25);
   for (let n = 0; n < maxCalls && n * batch < todo.length; n++) {

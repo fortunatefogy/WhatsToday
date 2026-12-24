@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dedupe, parseFeed, summarize, topicsFor, trimWords } from './lib.mjs';
+import { dedupe, needsPage, parseFeed, summarize, topicsFor, trimWords } from './lib.mjs';
 
 test('parses RSS with CDATA and media, and Atom with rel links', () => {
   const [rss] = parseFeed('<rss><channel><item><title><![CDATA[A &amp; B]]></title><link>https://x.com/a?utm_source=r</link><pubDate>Tue, 22 Dec 2026 10:00:00 GMT</pubDate><description>&lt;p&gt;Hi&lt;/p&gt;</description><media:content url="https://x.com/i.jpg" medium="image"/></item></channel></rss>');
@@ -38,4 +38,11 @@ test('non-AI sources never reach the AI, and summaries are not repeated', async 
   assert.ok(!prompts[0].includes('blocked publisher'));
   assert.deepEqual(items.map((i) => i.summary), ['Short.', undefined]);
   assert.equal(trimWords('a b c', 2), 'a b…');
+});
+
+test('a blank story is read again, a complete one is not', () => {
+  const item = { excerpt: '', image: null, ai: false };
+  assert.ok(needsPage(item, undefined, false));
+  assert.ok(needsPage(item, { summary: '', image: null }, false));
+  assert.ok(!needsPage(item, { summary: 'Done.', image: 'https://x.com/i.jpg' }, false));
 });
