@@ -39,12 +39,13 @@ async function search(category, key) {
   const ids = found.items.map((i) => i.id.videoId);
   if (!ids.length) return [];
   // Keeps YouTube's own order; this call only adds the duration and unescaped text.
-  const details = await call('videos', { part: 'snippet,contentDetails', id: ids.join(',') }, key);
+  const details = await call('videos', { part: 'snippet,contentDetails,status', id: ids.join(',') }, key);
   const byId = new Map(details.items.map((v) => [v.id, v]));
   return ids.map((id) => byId.get(id)).filter(Boolean);
 }
 
-const wanted = ({ snippet }) =>
+const wanted = ({ snippet, status }) =>
+  status?.embeddable !== false && // the app plays videos in YouTube's embedded player
   !CLICKBAIT.test(snippet.title) &&
   snippet.liveBroadcastContent === 'none' &&
   (snippet.defaultAudioLanguage ?? 'en').startsWith('en');

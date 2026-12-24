@@ -1,12 +1,22 @@
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, BackHandler, Share, View } from 'react-native';
+import { ActivityIndicator, BackHandler, Linking, ScrollView, Share, Text, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { opened } from '../components/StoryCard';
 import { Button, Icon, IconButton, Message, ScreenHeader } from '../components/ui';
 import { useSaved } from '../saved';
-import { color } from '../theme';
+import { color, type } from '../theme';
+
+// YouTube's player refuses to play without a referrer that identifies the app.
+const APP_ORIGIN = 'https://com.whatstoday.app';
+
+const player = (id: string) => ({
+  baseUrl: APP_ORIGIN,
+  html: `<meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#000">
+<iframe src="https://www.youtube.com/embed/${encodeURIComponent(id)}?autoplay=1&playsinline=1&rel=0" style="border:0;width:100vw;height:100vh"
+allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`,
+});
 
 export default function Reader() {
   const [story] = useState(opened);
@@ -40,7 +50,24 @@ export default function Reader() {
           </View>
         }
       />
-      {failed ? (
+      {story.duration ? (
+        <>
+          <View style={{ aspectRatio: 16 / 9, backgroundColor: '#000' }}>
+            <WebView<{}>
+              source={player(story.id)}
+              allowsFullscreenVideo
+              mediaPlaybackRequiresUserAction={false}
+              onShouldStartLoadWithRequest={(request) => /^(https:|about:)/.test(request.url)}
+              originWhitelist={['https://*', 'about:*']}
+            />
+          </View>
+          <ScrollView contentContainerStyle={{ padding: 20, gap: 12 }}>
+            <Text accessibilityRole="header" style={type.headline}>{story.title}</Text>
+            <Text style={type.body}>{story.summary}</Text>
+            <Button title="Open in YouTube" icon="open-in-new" onPress={() => Linking.openURL(story.url)} />
+          </ScrollView>
+        </>
+      ) : failed ? (
         <Message
           art={<Icon name="cloud-off" size={40} color={color.ink} />}
           title="Couldn't open the page"

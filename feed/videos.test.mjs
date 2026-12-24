@@ -16,11 +16,12 @@ test('filters, limits per channel and alternates categories', async (t) => {
     const { pathname, searchParams } = new URL(url);
     if (pathname.endsWith('/search')) {
       const n = CATEGORIES.findIndex((c) => c.query === searchParams.get('q'));
-      return Response.json({ items: ['a', 'b', 'c', 'd', 'e'].map((x) => ({ id: { videoId: `${n}${x}` } })) });
+      return Response.json({ items: ['a', 'b', 'c', 'd', 'e'].map((x) => ({ id: { videoId: `${n}${x}` } })).concat({ id: { videoId: `${n}f` } }) });
     }
     const videos = searchParams.get('id').split(',').map((id) => video(id));
     videos[1].snippet.title = 'Huge GIVEAWAY';
     videos[2].snippet.defaultAudioLanguage = 'hi';
+    videos[5].status = { embeddable: false };
     videos[3].snippet.channelId = videos[4].snippet.channelId = videos[0].snippet.channelId;
     return Response.json({ items: videos.reverse() });
   });
