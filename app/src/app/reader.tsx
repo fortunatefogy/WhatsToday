@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, BackHandler, Linking, ScrollView, Share, Text, View } from 'react-native';
+import { ActivityIndicator, BackHandler, Linking, Pressable, ScrollView, Share, Text, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { opened } from '../components/StoryCard';
 import { Button, Icon, IconButton, Message, ScreenHeader } from '../components/ui';
@@ -32,6 +32,7 @@ export default function Reader() {
   const canGoBack = useRef(false);
   const fullscreen = useRef(false);
   const [failed, setFailed] = useState(false);
+  const [url, setUrl] = useState(story?.url ?? '');
 
   // The phone's back button steps through pages before leaving the reader.
   useEffect(() => {
@@ -57,11 +58,28 @@ export default function Reader() {
         right={
           <View style={{ flexDirection: 'row' }}>
             <IconButton icon={isSaved ? 'bookmark' : 'bookmark-border'} label={isSaved ? 'Remove from saved' : 'Save story'} active={isSaved} onPress={() => toggle(story)} />
-            <IconButton icon="share" label="Share story" onPress={() => Share.share({ message: `${story.title}\n${story.url}` })} />
-            <IconButton icon="open-in-browser" label="Open in browser" onPress={() => WebBrowser.openBrowserAsync(story.url)} />
+            <IconButton icon="share" label="Share story" onPress={() => Share.share({ message: `${story.title}\n${url}` })} />
+            <IconButton icon="open-in-browser" label="Open in browser" onPress={() => WebBrowser.openBrowserAsync(url)} />
           </View>
         }
       />
+      {story.also ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingBottom: 10 }}>
+          {[{ source: story.source, url: story.url }, ...story.also].map((s) => (
+            <Pressable
+              key={s.url}
+              accessibilityRole="button"
+              accessibilityState={{ selected: s.url === url }}
+              onPress={() => {
+                setFailed(false);
+                setUrl(s.url);
+              }}
+              style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 18, backgroundColor: s.url === url ? color.ink : color.soft }}>
+              <Text style={[type.small, { color: s.url === url ? color.white : color.ink }]}>{s.source}</Text>
+            </Pressable>
+          ))}
+        </ScrollView>
+      ) : null}
       {story.duration ? (
         <>
           <View style={{ aspectRatio: 16 / 9, backgroundColor: '#000' }}>
@@ -89,12 +107,13 @@ export default function Reader() {
           art={<Icon name="cloud-off" size={40} color={color.ink} />}
           title="Couldn't open the page"
           body="Try it in the browser instead."
-          action={<Button title="Open in browser" onPress={() => WebBrowser.openBrowserAsync(story.url)} />}
+          action={<Button title="Open in browser" onPress={() => WebBrowser.openBrowserAsync(url)} />}
         />
       ) : (
         <WebView<{}>
+          key={url}
           ref={web}
-          source={{ uri: story.url }}
+          source={{ uri: url }}
           originWhitelist={['https://*', 'about:*']}
           onShouldStartLoadWithRequest={(request) => /^(https:|about:)/.test(request.url)}
           onNavigationStateChange={(state) => (canGoBack.current = state.canGoBack)}

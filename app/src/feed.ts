@@ -8,6 +8,7 @@ export type Story = {
   summary: string;
   aiSummary: boolean;
   image: string | null;
+  also?: { source: string; url: string }[];
   source: string;
   url: string;
   publishedAt: string;

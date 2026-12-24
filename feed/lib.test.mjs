@@ -56,3 +56,16 @@ test('release and model listings become readable stories', () => {
   const models = modelItems([{ id: 'o/M-1-FP8' }, { id: 'o/M-1', createdAt: '2026-01-01T00:00:00Z', pipeline_tag: 'text-generation' }], 'Lab');
   assert.deepEqual(models.map((m) => [m.title, m.url]), [['Lab publishes M-1', 'https://huggingface.co/o/M-1']]);
 });
+
+test('differently worded reports become one card that lists every site', () => {
+  const item = (source, title, summary) => ({ source, title, summary, url: source + title, publishedAt: Date.now(), topics: [] });
+  const out = dedupe([
+    item('Engadget', 'The Netherlands bans sales of Meta smart glasses over privacy concerns', 'A Dutch court ordered Meta to stop selling its glasses.'),
+    item('The Verge', 'Meta ordered to stop selling smart glasses in the Netherlands', 'A Dutch court said the glasses breach privacy law.'),
+    item('Inc42', 'Five Lasercut bags funding to bolster manufacturing', 'The startup raised money for its factory.'),
+    item('Apple', 'Apple patches zero-day flaw tied to targeted attacks', 'Update your iPhone.'),
+    item('Bleeping', 'PaperCut servers targeted in zero-day attacks', 'Print servers are being exploited.'),
+  ]);
+  assert.deepEqual(out.map((i) => i.source), ['Engadget', 'Inc42', 'Apple', 'Bleeping']);
+  assert.deepEqual(out[0].also.map((a) => a.source), ['The Verge']);
+});

@@ -111,7 +111,7 @@ export async function buildFeed(previous, { ask, timeout = 15000, maxPages = Inf
   return {
     generatedAt: new Date().toISOString(),
     sources: SOURCES.map(({ name, url }) => ({ name, url })),
-    items: readable.map(({ id, title, summary, aiSummary, image, source, url, publishedAt, topics }) =>
-      ({ id, title, summary, aiSummary, image, source, url, publishedAt: new Date(publishedAt).toISOString(), topics })),
+    items: readable.map(({ id, title, summary, aiSummary, image, source, url, publishedAt, topics, also }) =>
+      ({ id, title, summary, aiSummary, image, source, url, publishedAt: new Date(publishedAt).toISOString(), topics, also })),
   };
 }

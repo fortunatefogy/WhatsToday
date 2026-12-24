@@ -137,24 +137,58 @@ export function topicsFor({ title, excerpt, source }) {
   return topics;
 }
 
-const STOP = new Set('the and for with from that this its how why what new says will are has have into over after amid your you can now'.split(' '));
-const tokens = (title) => new Set(title.toLowerCase().match(/[a-z0-9][a-z0-9.-]*[a-z0-9]/g)?.filter((w) => w.length > 2 && !STOP.has(w)));
+const STOP = new Set(('the and for with from that this its how why what new says will are has have into over after amid your you can now all but not his her their our '
+  + 'more most one two first just get gets could would about out off day week today attack attacks target targeted targets zero-day year annual review prediction predictions 2025 2026 2027').split(' '));
+const tokens = (text) => new Set(text.toLowerCase().replace(/['’]s\b/g, '').match(/[a-z0-9][a-z0-9.-]*[a-z0-9]/g)
+  ?.filter((w) => w.length > 2 && !STOP.has(w)).map((w) => w.replace(/(?<=\w{4})(ing|ed|es|s)$/, '')));
 
-// Earlier items win, so pass official sources first.
+// Sites word the same news differently, so compare headline and opening text, counting rare words for more.
+function vectors(items) {
+  const docs = items.map((item) => {
+    const title = tokens(item.title);
+    return { title, all: new Set([...title, ...tokens(trimWords(item.summary || item.excerpt || ''))]) };
+  });
+  const seen = new Map();
+  for (const d of docs) for (const w of d.all) seen.set(w, (seen.get(w) ?? 0) + 1);
+  return docs.map(({ title, all }) => {
+    const weights = new Map([...all].map((w) => [w, Math.log(1 + docs.length / seen.get(w)) * (title.has(w) ? 2 : 1)]));
+    return { title, weights, length: Math.hypot(...weights.values()) };
+  });
+}
+
+function sameStory(a, b) {
+  const shared = [...a.title].filter((w) => b.title.has(w)).length;
+  if (shared >= 3 && shared / Math.min(a.title.size, b.title.size) >= 0.6) return true;
+  if (shared < 2) return false;
+  let dot = 0;
+  for (const [w, x] of a.weights) dot += x * (b.weights.get(w) ?? 0);
+  return dot / (a.length * b.length) >= (shared >= 3 ? 0.25 : 0.37);
+}
+
+// Earlier items win, so pass official sources first. The others are kept as links on the winner.
 export function dedupe(items) {
-  const kept = [];
-  for (const item of items) {
-    const words = tokens(item.title);
-    const twin = kept.find((k) => {
-      if (k.item.url === item.url) return true;
-      if (Math.abs(k.item.publishedAt - item.publishedAt) > 2 * DAY) return false;
-      const shared = [...words].filter((w) => k.words.has(w)).length;
-      return shared >= 3 && shared / Math.min(words.size, k.words.size) >= 0.6;
-    });
-    if (twin) twin.item.topics = [...new Set([...twin.item.topics, ...item.topics])];
-    else kept.push({ item, words });
-  }
-  return kept.map((k) => k.item);
+  const groups = [];
+  const docs = vectors(items);
+  items.forEach((item, n) => {
+    const doc = docs[n];
+    delete item.also;
+    const group = groups.find((g) => g.members.some((m) => {
+      if (m.item.url === item.url) return true;
+      // One site's similar headlines are usually separate releases.
+      if (item.source && m.item.source === item.source) return false;
+      return Math.abs(m.item.publishedAt - item.publishedAt) <= 2 * DAY && sameStory(doc, m.doc);
+    }));
+    if (!group) return groups.push({ members: [{ item, doc }] });
+    group.members.push({ item, doc });
+  });
+  return groups.map(({ members: [{ item }, ...rest] }) => {
+    for (const { item: twin } of rest) {
+      item.topics = [...new Set([...item.topics, ...twin.topics])];
+      item.image ??= twin.image;
+      if (twin.source !== item.source && !item.also?.some((a) => a.source === twin.source)) (item.also ??= []).push({ source: twin.source, url: twin.url });
+    }
+    return item;
+  });
 }
 
 // A story is read from its page when it is new, when an earlier read left it blank, or when the AI still needs its text.

@@ -34,7 +34,7 @@ export function StoryCard({ story }: { story: Story }) {
 
       <View style={[styles.content, video && { flex: 1 }]}>
         <Text numberOfLines={1} style={[type.small, styles.source]}>
-          {story.source} · {ago(story.publishedAt)}{story.aiSummary ? ' · AI summary' : ''}{video ? ` · ${story.duration} · YouTube` : ''}
+          {story.source}{story.also ? ` +${story.also.length} more` : ''} · {ago(story.publishedAt)}{story.aiSummary ? ' · AI summary' : ''}{video ? ` · ${story.duration} · YouTube` : ''}
         </Text>
         <Text accessibilityRole="header" numberOfLines={3} style={type.headline}>{story.title}</Text>
         <Text numberOfLines={video ? 8 : 5} style={[type.body, styles.summary]}>{story.summary}</Text>
