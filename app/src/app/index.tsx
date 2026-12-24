@@ -5,7 +5,7 @@ import { Brand, Button, Icon, Message, Skeleton } from '../components/ui';
 import { ago, type Story, TOPICS, useFeed } from '../feed';
 import { color, type } from '../theme';
 
-const PEEK = 16;
+const PEEK = 12;
 
 // Draws earlier cards above later ones, so the next story waits behind the current one.
 function Cell({ index, style, ...props }: ViewProps & { index: number; style?: StyleProp<ViewStyle> }) {
