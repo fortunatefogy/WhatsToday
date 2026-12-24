@@ -18,7 +18,7 @@ async function call(path, params, key) {
   });
   if (!res.ok) {
     const { error } = await res.json().catch(() => ({}));
-    throw new Error(`YouTube ${path} ${res.status} ${error?.errors?.[0]?.reason ?? ''} ${error?.message ?? ''}`);
+    throw new Error(`YouTube ${path} ${res.status} ${error?.errors?.[0]?.reason ?? ''} ${error?.message ?? ''} ${JSON.stringify(error?.details ?? [])}`);
   }
   return res.json();
 }
