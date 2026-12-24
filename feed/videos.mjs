@@ -16,7 +16,10 @@ async function call(path, params, key) {
     headers: { 'x-goog-api-key': key },
     signal: AbortSignal.timeout(6000),
   });
-  if (!res.ok) throw new Error(`YouTube ${path} ${res.status}`);
+  if (!res.ok) {
+    const { error } = await res.json().catch(() => ({}));
+    throw new Error(`YouTube ${path} ${res.status} ${error?.errors?.[0]?.reason ?? ''} ${error?.message ?? ''}`);
+  }
   return res.json();
 }
 
