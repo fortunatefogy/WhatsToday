@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import * as ScreenOrientation from 'expo-screen-orientation';
 import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, BackHandler, Linking, ScrollView, Share, Text, View } from 'react-native';
@@ -15,24 +16,35 @@ const player = (id: string) => ({
   baseUrl: APP_ORIGIN,
   html: `<meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#000">
 <iframe src="https://www.youtube.com/embed/${encodeURIComponent(id)}?autoplay=1&playsinline=1&rel=0" style="border:0;width:100vw;height:100vh"
-allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`,
+allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+<script>document.addEventListener('fullscreenchange', () => ReactNativeWebView.postMessage(document.fullscreenElement ? 'full' : ''))</script>`,
 });
+
+const rotate = (landscape: boolean) =>
+  ScreenOrientation.lockAsync(
+    landscape ? ScreenOrientation.OrientationLock.LANDSCAPE : ScreenOrientation.OrientationLock.PORTRAIT_UP,
+  ).catch(() => {});
 
 export default function Reader() {
   const [story] = useState(opened);
   const { saved, toggle } = useSaved();
   const web = useRef<WebView<{}>>(null);
   const canGoBack = useRef(false);
+  const fullscreen = useRef(false);
   const [failed, setFailed] = useState(false);
 
   // The phone's back button steps through pages before leaving the reader.
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (canGoBack.current) web.current?.goBack();
+      if (fullscreen.current) web.current?.injectJavaScript('document.exitFullscreen(); true;');
+      else if (canGoBack.current) web.current?.goBack();
       else router.back();
       return true;
     });
-    return () => sub.remove();
+    return () => {
+      sub.remove();
+      rotate(false);
+    };
   }, []);
 
   if (!story) return <ScreenHeader title="Story" />;
@@ -54,7 +66,12 @@ export default function Reader() {
         <>
           <View style={{ aspectRatio: 16 / 9, backgroundColor: '#000' }}>
             <WebView<{}>
+              ref={web}
               source={player(story.id)}
+              onMessage={(event) => {
+                fullscreen.current = event.nativeEvent.data === 'full';
+                rotate(fullscreen.current);
+              }}
               allowsFullscreenVideo
               mediaPlaybackRequiresUserAction={false}
               onShouldStartLoadWithRequest={(request) => /^(https:|about:)/.test(request.url)}
